@@ -1,0 +1,28 @@
+# ─── i3AutoPi5 boot configuration snippet ────────────────────────────────────
+# Append the contents of this file to /boot/firmware/config.txt on your Pi 5.
+# ─────────────────────────────────────────────────────────────────────────────
+
+[all]
+
+# Enable SPI buses for CAN controllers
+dtparam=spi=on
+
+# SPI1 auxiliary bus (needed for can1 on SPI1)
+dtoverlay=spi1-1cs
+
+# CAN0: MCP2518FD on SPI0 CE0 — PT-CAN / D-CAN (500 kbps)
+# IRQ on GPIO 25 (physical pin 22). 40 MHz oscillator on MCP2518FD board.
+dtoverlay=mcp2518fd-can0,oscillator=40000000,interrupt=25
+
+# CAN1: MCP2518FD on SPI1 CE0 — K-CAN (100 kbps)
+# IRQ on GPIO 24 (physical pin 18).
+dtoverlay=mcp2518fd-can1,oscillator=40000000,interrupt=24
+
+# Disable Pi 5 PCIe Gen 3 link training noise (optional, saves boot time)
+# dtoverlay=disable-pcie    # uncomment if you don't use NVMe HAT
+
+# GPIO power management — keep USB-C negotiation active in car
+usb_max_current_enable=1
+
+# Console on UART0 (for debug/first-boot serial access)
+enable_uart=1

@@ -1,0 +1,9 @@
+# /etc/systemd/network/can1.network
+# K-CAN (Comfort CAN) — 100 kbps
+[Match]
+Name=can1
+
+[CAN]
+BitRate=100K
+SamplePoint=0.875
+RestartSec=100ms

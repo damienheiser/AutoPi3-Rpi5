@@ -1,0 +1,18 @@
+[Unit]
+Description=i3AutoPi BMW i3 CAN signal decoder
+After=i3autopi-can.service
+Requires=i3autopi-can.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/i3autopi
+ExecStart=/opt/i3autopi/venv/bin/python -m src.decoder.service
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=i3autopi-decoder
+
+[Install]
+WantedBy=multi-user.target

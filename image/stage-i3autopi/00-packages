@@ -1,0 +1,11 @@
+can-utils
+iproute2
+device-tree-compiler
+build-essential
+python3
+python3-venv
+python3-pip
+python3-dev
+libopenblas-dev
+git
+rsync

@@ -1,0 +1,51 @@
+// Device Tree Overlay: MCP2518FD CAN-FD controller on SPI1 CE0 → can1
+// Default IRQ: GPIO 24 (physical pin 18) — change to suit your wiring.
+//
+// Compile: dtc -@ -I dts -O dtb -o mcp2518fd-can1.dtbo mcp2518fd-can1-overlay.dts
+// Install: sudo cp mcp2518fd-can1.dtbo /boot/firmware/overlays/
+// Activate in /boot/firmware/config.txt:
+//   dtoverlay=mcp2518fd-can1,oscillator=40000000,interrupt=24
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/ {
+    compatible = "brcm,bcm2712";   /* Raspberry Pi 5 */
+
+    fragment@0 {
+        target = <&spi1>;
+        __overlay__ {
+            status = "okay";
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            can1: mcp2518fd@0 {
+                compatible = "microchip,mcp2518fd";
+                reg = <0>;                          /* CE0 of SPI1 */
+                spi-max-frequency = <20000000>;
+                clocks = <&mcp2518fd_osc1>;
+                interrupt-parent = <&gpio>;
+                interrupts = <24 IRQ_TYPE_LEVEL_LOW>;
+            };
+        };
+    };
+
+    fragment@1 {
+        target-path = "/";
+        __overlay__ {
+            mcp2518fd_osc1: mcp2518fd_osc1 {
+                compatible = "fixed-clock";
+                #clock-cells = <0>;
+                clock-frequency = <40000000>;
+            };
+        };
+    };
+
+    __overrides__ {
+        oscillator = <&mcp2518fd_osc1>,"clock-frequency:0";
+        interrupt  = <&can1>,"interrupts:0";
+        spimaxfrequency = <&can1>,"spi-max-frequency:0";
+    };
+};

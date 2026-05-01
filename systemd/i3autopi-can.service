@@ -1,0 +1,18 @@
+[Unit]
+Description=i3AutoPi CAN bus manager
+After=network.target
+Wants=systemd-networkd.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/i3autopi
+ExecStart=/opt/i3autopi/venv/bin/python -m src.can.manager
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=i3autopi-can
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,111 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_:
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BMW i3 CAN signal database (community-sourced, D-CAN / PT-CAN bus)
+// Sources: damienmaguire/BMW-i3-CCS, OVMS3 BMW i3 module, community sniffing
+// Bitrate: PT-CAN = 500 kbps, K-CAN = 100 kbps
+// Units: SI unless noted. All values are decoded from raw hex without scaling
+//        applied by firmware — scaling is done in Python decoder.
+//
+// WARNING: Reverse-engineered signals. Verify against your specific model year.
+//          2014-2022 BEV and REx variants may differ.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Battery Management System (BMS / SME) ────────────────────────────────────
+// SME = Speichermanagementelektronik (Battery Management ECU)
+
+BO_ 1164 SME_01: 8 SME
+ SG_ SOC_Display : 0|10@1+ (0.1,0) [0|100] "%" IHK,DME
+ SG_ SOC_Raw     : 10|10@1+ (0.1,0) [0|100] "%" Vector__XXX
+
+// State of Health (0-100%, scale 0.5, offset 0)
+BO_ 1165 SME_02: 8 SME
+ SG_ SOH          : 0|8@1+ (0.5,0) [0|100] "%" Vector__XXX
+ SG_ BattTemp_Max : 8|8@1+ (1,-40) [-40|150] "°C" Vector__XXX
+ SG_ BattTemp_Min : 16|8@1+ (1,-40) [-40|150] "°C" Vector__XXX
+ SG_ BattVoltage  : 24|16@1+ (0.1,0) [0|500] "V" Vector__XXX
+
+// BMS Cell voltages (representative frame — actual varies by pack generation)
+BO_ 1520 SME_CellVolt: 8 SME
+ SG_ CellVolt_1 : 0|12@1+ (0.001,2.0) [2.0|4.5] "V" Vector__XXX
+ SG_ CellVolt_2 : 12|12@1+ (0.001,2.0) [2.0|4.5] "V" Vector__XXX
+ SG_ CellVolt_3 : 24|12@1+ (0.001,2.0) [2.0|4.5] "V" Vector__XXX
+ SG_ CellVolt_4 : 36|12@1+ (0.001,2.0) [2.0|4.5] "V" Vector__XXX
+
+// Pack current (signed, positive = discharge)
+BO_ 1166 SME_03: 8 SME
+ SG_ PackCurrent  : 0|16@1- (0.1,0) [-1000|1000] "A" Vector__XXX
+ SG_ PackPower    : 16|16@1- (0.01,0) [-200|200] "kW" Vector__XXX
+
+// ── LIM (Ladung Integration Modul — Charge Control) ──────────────────────────
+// Source: damienmaguire/BMW-i3-CCS
+
+BO_ 1568 LIM_01: 8 LIM
+ SG_ ChargeState  : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ ChargeType   : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ TargetSOC    : 8|8@1+ (0.5,0) [0|100] "%" Vector__XXX
+ SG_ ChargeAmps   : 16|8@1+ (0.5,0) [0|63] "A" Vector__XXX
+ SG_ ChargeVolts  : 24|16@1+ (0.1,0) [0|500] "V" Vector__XXX
+
+BO_ 1569 LIM_02: 8 LIM
+ SG_ DC_ChargeAmps  : 0|10@1+ (0.5,0) [0|500] "A" Vector__XXX
+ SG_ DC_ChargeVolts : 10|10@1+ (1,0) [0|1000] "V" Vector__XXX
+ SG_ LIM_Temp       : 20|8@1+ (1,-40) [-40|150] "°C" Vector__XXX
+
+// ── Drive / Motor ─────────────────────────────────────────────────────────────
+
+BO_ 166 EME_Status: 8 EME
+ SG_ MotorSpeed   : 0|16@1+ (1,0) [0|20000] "rpm" Vector__XXX
+ SG_ MotorTorque  : 16|16@1- (0.1,0) [-500|500] "Nm" Vector__XXX
+ SG_ DriveReady   : 32|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Recuperation : 33|1@1+ (1,0) [0|1] "" Vector__XXX
+
+// ── Vehicle Speed / ABS ───────────────────────────────────────────────────────
+
+BO_ 416 DSC_01: 8 DSC
+ SG_ VehicleSpeed : 8|16@1+ (0.01,0) [0|300] "km/h" Vector__XXX
+ SG_ Odometer     : 24|24@1+ (1,0) [0|16777215] "km" Vector__XXX
+
+// Wheel speeds (FL FR RL RR), 0.01 km/h per bit
+BO_ 418 DSC_WheelSpeeds: 8 DSC
+ SG_ WheelFL : 0|16@1+ (0.01,0) [0|300] "km/h" Vector__XXX
+ SG_ WheelFR : 16|16@1+ (0.01,0) [0|300] "km/h" Vector__XXX
+ SG_ WheelRL : 32|16@1+ (0.01,0) [0|300] "km/h" Vector__XXX
+ SG_ WheelRR : 48|16@1+ (0.01,0) [0|300] "km/h" Vector__XXX
+
+// ── Thermal / HVAC ────────────────────────────────────────────────────────────
+
+BO_ 1344 IHKA_01: 8 IHKA
+ SG_ CabinTemp_Set  : 0|8@1+ (0.5,0) [16|30] "°C" Vector__XXX
+ SG_ CabinTemp_Act  : 8|8@1+ (0.5,0) [0|50] "°C" Vector__XXX
+ SG_ HVACActive     : 16|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ HeatPumpActive : 17|1@1+ (1,0) [0|1] "" Vector__XXX
+
+// ── 12V Auxiliary Battery ─────────────────────────────────────────────────────
+
+BO_ 1056 KOMBI_12V: 8 KOMBI
+ SG_ AuxBatt_V : 0|8@1+ (0.1,11) [10|16] "V" Vector__XXX
+
+// ── Range / Energy ────────────────────────────────────────────────────────────
+
+BO_ 1632 KOMBI_Range: 8 KOMBI
+ SG_ ElecRange    : 0|10@1+ (1,0) [0|600] "km" Vector__XXX
+ SG_ TotalRange   : 10|10@1+ (1,0) [0|600] "km" Vector__XXX
+ SG_ EnergyUsed   : 20|16@1+ (0.01,0) [0|1000] "kWh" Vector__XXX
+
+// ── Gear / Selector ───────────────────────────────────────────────────────────
+
+BO_ 168 SMG_GearPos: 8 SMG
+ SG_ GearSelector : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+ // 0=P 1=R 2=N 3=D 4=B(regen)
+
+// ── OBD2 standard PIDs (D-CAN, broadcast ID 0x7DF) ───────────────────────────
+// These are handled by standard python-obd, listed here for reference only.
+// 0x7E8: Engine speed (rpm), 0x7E8: Vehicle speed (km/h), etc.
+

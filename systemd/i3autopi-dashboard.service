@@ -1,0 +1,18 @@
+[Unit]
+Description=i3AutoPi web dashboard
+After=i3autopi-decoder.service
+Requires=i3autopi-decoder.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/i3autopi
+ExecStart=/opt/i3autopi/venv/bin/uvicorn src.dashboard.app:app --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=i3autopi-dashboard
+
+[Install]
+WantedBy=multi-user.target

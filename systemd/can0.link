@@ -1,0 +1,8 @@
+# /etc/systemd/network/can0.link
+# Rename the first MCP2518FD interface to can0 consistently.
+[Match]
+Driver=mcp251xfd
+Path=platform-spi0.0
+
+[Link]
+Name=can0

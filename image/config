@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# pi-gen build configuration for i3AutoPi5
+#
+# Clone pi-gen alongside this repo, then:
+#   cd pi-gen
+#   ln -s ../i3AutoPi5Port/image/stage-i3autopi ./stage-i3autopi
+#   cp ../i3AutoPi5Port/image/config ./config
+#   ./build.sh
+#
+# Requirements: pi-gen dependencies (Docker recommended)
+#   https://github.com/RPi-Distro/pi-gen#dependencies
+# ─────────────────────────────────────────────────────────────────────────────
+
+IMG_NAME="i3autopi5"
+RELEASE="bookworm"
+DEPLOY_ZIP=0
+
+# Only build up to stage2 + our custom stage
+SKIP_STAGE2=0
+STAGE_LIST="stage0 stage1 stage2 stage-i3autopi"
+
+# 64-bit ARM (Raspberry Pi 5)
+TARGET_HOSTNAME="i3autopi"
+FIRST_USER_NAME="pi"
+FIRST_USER_PASS="i3autopi"     # change after first boot!
+ENABLE_SSH=1
+LOCALE_DEFAULT="en_US.UTF-8"
+KEYBOARD_KEYMAP="us"
+KEYBOARD_LAYOUT="English (US)"
+TIMEZONE_DEFAULT="America/New_York"
+
+# Image sizing — 8 GB compressed, user expands on first boot
+IMG_SUFFIX=""
+DEPLOY_DIR="$(dirname "$0")/../deploy"

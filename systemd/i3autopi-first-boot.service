@@ -1,0 +1,15 @@
+[Unit]
+Description=i3AutoPi5 first-boot initialization
+DefaultDependencies=no
+After=local-fs.target
+Before=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/i3autopi/scripts/first-boot.sh
+RemainAfterExit=yes
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

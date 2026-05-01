@@ -1,0 +1,10 @@
+# /etc/systemd/network/can0.network
+# PT-CAN / D-CAN — 500 kbps, ISO 15765-4 compatible
+# Supports CAN-FD with dbitrate when BMW i3 ECUs respond (most don't, keep fd=off)
+[Match]
+Name=can0
+
+[CAN]
+BitRate=500K
+SamplePoint=0.875
+RestartSec=100ms
