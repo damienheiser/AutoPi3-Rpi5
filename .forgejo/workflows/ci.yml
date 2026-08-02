@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: py_compile + pytest (docker)
+    runs-on: host
+    steps:
+      - name: Checkout (native git)
+        run: |
+          set -euo pipefail
+          work="$GITHUB_WORKSPACE"
+          cd /
+          rm -rf "$work"
+          mkdir -p "$work"
+          git -c http.extraheader="Authorization: token ${FORGEJO_TOKEN}" \
+              clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+              "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "$work"
+          cd "$work" && git rev-parse HEAD
+        env:
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: pull python:3.13-slim (retry -- registry hiccups happen)
+        run: for i in 1 2 3 4; do docker pull python:3.13-slim && exit 0; sleep 10; done; exit 1
+
+      - name: syntax check + tests if present (docker)
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          docker run --rm -v "$PWD":/work -w /work python:3.13-slim sh -c '
+            set -e
+            python -m py_compile $(find . -name "*.py" -not -path "*/.git/*") 2>&1 || (echo "syntax error(s) found" && exit 1)
+            if [ -f requirements.txt ]; then pip install -q -r requirements.txt || true; fi
+            if [ -f pyproject.toml ]; then pip install -q -e . || true; fi
+            if [ -f requirements.txt ] || [ -f pyproject.toml ] || [ -f setup.py ]; then pip install -q pytest || true; fi
+            if find . -name "test_*.py" -o -name "*_test.py" | grep -q .; then pytest -q; else echo "no pytest-style test files found -- syntax check only"; fi
+          '
