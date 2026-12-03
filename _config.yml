@@ -1,0 +1,12 @@
+remote_theme: arf-io/pages-theme
+plugins:
+  - jekyll-remote-theme
+title: "AutoPi3 for the BMW i3"
+description: "BMW i3 telemetry and diagnostics on a Raspberry Pi 5, with dual CAN bus and Ethernet (DoIP). A port of the AutoPi Socketcan TMU firmware."
+exclude:
+  - "dbc"
+  - "overlays"
+  - "requirements.txt"
+  - "scripts"
+  - "src"
+  - "systemd"

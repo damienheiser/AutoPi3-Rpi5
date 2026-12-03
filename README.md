@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="" width="88" height="88">
+
 <div align="center">
 
 # AutoPi3-RPi5
